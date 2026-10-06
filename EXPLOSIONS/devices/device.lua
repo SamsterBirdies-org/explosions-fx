@@ -8,7 +8,7 @@
 	end
 end]]
 if DestroyProjectile then
-	if DestroyProjectile == "sb_shockwave_huge" or DestroyProjectile == "sb_shockwave_large" or DestroyProjectile == "sb_shockwave_small" or DestroyProjectile == "sb_shockwave_reactor" then
+	if DestroyProjectile == "sb_shockwave_huge" or DestroyProjectile == "sb_shockwave_large" or DestroyProjectile == "sb_shockwave_small" or DestroyProjectile == "sb_shockwave_reactor" or DestroyProjectile == "sb_shockwave" then
 		DestroyProjectile = nil
 	end
 end
