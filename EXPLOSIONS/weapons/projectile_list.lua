@@ -296,6 +296,7 @@ if not sbe_effects_list then sbe_effects_list = {} end
 sbe_effects_list["mods/weapon_pack/effects/fire_20mmcannon.lua"] = path .. "/effects/fire_20mm.lua"
 sbe_effects_list["mods/weapon_pack/effects/20mmcannon_explode.lua"] = path .. "/effects/20mm_explode.lua"
 sbe_effects_list["mods/weapon_pack/effects/impact_emp.lua"] = path .. "/effects/impact_emp.lua"
+sbe_effects_list["mods/weapon_pack/effects/impact_emp_medium.lua"] = path .. "/effects/impact_emp_medium.lua"
 sbe_effects_list["mods/weapon_pack/effects/rocket_structure_hit.lua"] = path .. "/effects/rocket_structure_hit.lua"
 sbe_effects_list["mods/dlc1_weapons/effects/fire_buzzsaw.lua"] = path .. "/effects/fire_buzzsaw.lua"
 sbe_effects_list["mods/weapon_pack/effects/fire_firebeam.lua"] = path .. "/effects/fire_firebeam.lua"
@@ -320,43 +321,57 @@ sbe_effects_list["mods/dlc2/effects/impact_paveway.lua"] = path .. "/effects/imp
 sbe_effects_list["mods/dlc2/effects/explosion_airburst.lua"] = path .. "/effects/hs_explosion_airburst.lua"
 sbe_effects_list["mods/dlc3/effects/emp_beam_hit.lua"] = path .. "/effects/empbeam_hit.lua"
 sbe_effects_list["mods/dlc3/effects/emp_beam_absorb.lua"] = path .. "/effects/firebeam_hit.lua"
+
 --apply mod
+-- Recursively replace effects, including chained effects
+function sb_replace_fx(effect)
+	if type(effect) == "string" then
+		return sbe_effects_list[effect] or effect
+
+	elseif type(effect) == "table" then
+		if effect.Effect then
+			effect.Effect = sbe_effects_list[effect.Effect] or effect.Effect
+		end
+
+		if effect.Chain then
+			for k, v in pairs(effect.Chain) do
+				effect.Chain[k] = sb_replace_fx(v)
+			end
+		end
+	end
+
+	return effect
+end
+
+-- apply mod
+-- replaces vanilla effects in with custom ones
 function sb_apply_fx()
 	for k, v in pairs(Projectiles) do
 		if v.Effects then
 			if v.Effects.Impact then
 				for kk, vv in pairs(v.Effects.Impact) do
-					if type(vv) == "string" then
-						if sbe_effects_list[vv] then
-							v.Effects.Impact[kk] = sbe_effects_list[vv]
-						end
-					elseif type(vv) == "table" then
-						if vv.Effect and sbe_effects_list[vv.Effect] then
-							vv.Effect = sbe_effects_list[vv.Effect]
-						end
-					end
+					v.Effects.Impact[kk] = sb_replace_fx(vv)
 				end
 			end
+
 			if v.Effects.Age then
 				for kk, vv in pairs(v.Effects.Age) do
-					if type(vv) == "string" then
-						if sbe_effects_list[vv] then
-							v.Effects.Age[kk] = sbe_effects_list[vv]
-						end
-					elseif type(vv) == "table" then
-						if vv.Effect and sbe_effects_list[vv.Effect] then
-							vv.Effect = sbe_effects_list[vv.Effect]
-						end
-					end
+					v.Effects.Age[kk] = sb_replace_fx(vv)
 				end
 			end
 		end
+
 		if v.TrailEffect and sbe_effects_list[v.TrailEffect] then
 			v.TrailEffect = sbe_effects_list[v.TrailEffect]
 		end
+
+		if v.sbexp_overrides then
+			for kk, vv in pairs(v.sbexp_overrides) do
+				v[kk] = vv
+			end
+		end
 	end
 end
---sb_apply_fx()
 
 --post applied fixes (for mods that have been negatively affected)
 function sb_exp_postfixes()
